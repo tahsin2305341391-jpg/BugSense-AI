@@ -21,6 +21,9 @@ services:
       - key: BUGSENSE_LOG_LEVEL
         value: INFO
       # Keep PyTorch to one thread: lower memory and no CPU oversubscription on the free instance.
+      # Render's proxy appends the real client IP to X-Forwarded-For; trust exactly one hop.
+      - key: BUGSENSE_TRUSTED_PROXY_HOPS
+        value: "1"
       - key: OMP_NUM_THREADS
         value: "1"
       - key: MKL_NUM_THREADS

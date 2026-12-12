@@ -28,6 +28,10 @@ class Settings(BaseSettings):
 
     default_model: str = "ann"
     predict_rate_limit_per_minute: int = 30  # per client IP; 0 disables
+    predict_global_rate_limit_per_minute: int = 300  # all clients together; backstop against IP rotation
+    # Number of reverse proxies in front of the app that append to X-Forwarded-For.
+    # 0 = ignore the header (local). Render: 1.
+    trusted_proxy_hops: int = 0
     max_title_chars: int = 300
     max_body_chars: int = 20000
 

@@ -19,20 +19,31 @@ from fastapi import HTTPException, Request
 CLIENT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
 
-def owner_of(request: Request) -> str | None:
+def owner_of(request: Request) -> str:
+    """Hash of the caller's X-Client-Id. Required: there are no shared anonymous records."""
     raw = request.headers.get("x-client-id")
-    if raw is None or raw == "":
-        return None
+    if not raw:
+        raise HTTPException(401, detail="Missing X-Client-Id header. Send a random 16-64 character id that identifies this browser or client.")
     if not CLIENT_ID_RE.fullmatch(raw):
         raise HTTPException(400, detail="X-Client-Id must be 16-64 characters of letters, digits, '-' or '_'")
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for")
-    if fwd:
-        return fwd.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+def client_ip(request: Request, trusted_proxy_hops: int = 0) -> str:
+    """Best-effort real client IP that cannot be spoofed by the client.
+
+    Clients can put anything in X-Forwarded-For; each trusted reverse proxy *appends*
+    the address it received the request from. So only the entry written by our own
+    proxy — counted from the right — is trustworthy. With ``trusted_proxy_hops=0``
+    (local development, no proxy) the header is ignored entirely.
+    """
+    peer = request.client.host if request.client else "unknown"
+    if trusted_proxy_hops <= 0:
+        return peer
+    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    if len(hops) >= trusted_proxy_hops:
+        return hops[-trusted_proxy_hops]
+    return peer
 
 
 class RateLimiter:
