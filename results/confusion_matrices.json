@@ -1,0 +1,170 @@
+{
+ "source": "Transcribed from the confusion-matrix PNGs exported by the training notebook (held-out test set, n=23,016). Verified programmatically: row sums equal classification-report supports, and accuracy/macro-F1 recomputed from these matrices equal experiment_summary.json exactly.",
+ "labels": {
+  "priority": [
+   "low",
+   "medium",
+   "high"
+  ],
+  "severity": [
+   "minor",
+   "major",
+   "critical"
+  ],
+  "issue_category": [
+   "bug",
+   "feature",
+   "question",
+   "documentation",
+   "other"
+  ]
+ },
+ "matrices": {
+  "ann": {
+   "priority": [
+    [
+     13239,
+     3853,
+     3564
+    ],
+    [
+     899,
+     490,
+     563
+    ],
+    [
+     92,
+     121,
+     195
+    ]
+   ],
+   "severity": [
+    [
+     3369,
+     2223,
+     1076
+    ],
+    [
+     1607,
+     1569,
+     629
+    ],
+    [
+     1889,
+     2776,
+     7878
+    ]
+   ],
+   "issue_category": [
+    [
+     8973,
+     892,
+     374,
+     1147,
+     505
+    ],
+    [
+     1022,
+     1384,
+     136,
+     414,
+     111
+    ],
+    [
+     1158,
+     675,
+     99,
+     399,
+     105
+    ],
+    [
+     268,
+     78,
+     24,
+     120,
+     14
+    ],
+    [
+     2212,
+     1596,
+     267,
+     759,
+     284
+    ]
+   ]
+  },
+  "textcnn": {
+   "priority": [
+    [
+     6277,
+     13027,
+     1352
+    ],
+    [
+     525,
+     1187,
+     240
+    ],
+    [
+     69,
+     227,
+     112
+    ]
+   ],
+   "severity": [
+    [
+     2302,
+     4236,
+     130
+    ],
+    [
+     1197,
+     2529,
+     79
+    ],
+    [
+     906,
+     4068,
+     7569
+    ]
+   ],
+   "issue_category": [
+    [
+     2254,
+     2068,
+     1820,
+     4167,
+     1582
+    ],
+    [
+     178,
+     1494,
+     303,
+     743,
+     349
+    ],
+    [
+     185,
+     849,
+     258,
+     796,
+     348
+    ],
+    [
+     43,
+     133,
+     61,
+     210,
+     57
+    ],
+    [
+     661,
+     1913,
+     432,
+     1277,
+     835
+    ]
+   ]
+  }
+ }
+}
