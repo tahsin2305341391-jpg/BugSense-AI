@@ -1,0 +1,31 @@
+{
+  "raw_rows": 114073,
+  "clean_rows": 114073,
+  "train_rows": 73932,
+  "validation_rows": 17125,
+  "test_rows": 23016,
+  "ann_best_validation_mean_macro_f1": 0.37760892513827365,
+  "textcnn_best_validation_mean_macro_f1": 0.3428604588502298,
+  "ann_test_metrics": {
+    "priority_accuracy": 0.6049704553354188,
+    "priority_macro_f1": 0.3313939954406568,
+    "severity_accuracy": 0.556830031282586,
+    "severity_macro_f1": 0.5041711974152129,
+    "issue_category_accuracy": 0.47184567257559956,
+    "issue_category_macro_f1": 0.25733100853697644,
+    "mean_macro_f1": 0.36429873379761535,
+    "loss": 3.4518104153123628
+  },
+  "textcnn_test_metrics": {
+    "priority_accuracy": 0.3291623218630518,
+    "priority_macro_f1": 0.235646612585229,
+    "severity_accuracy": 0.5387556482446993,
+    "severity_macro_f1": 0.5020896029637881,
+    "issue_category_accuracy": 0.21945603058741744,
+    "issue_category_macro_f1": 0.1926584803611541,
+    "mean_macro_f1": 0.3101315653033904,
+    "loss": 3.546784641098802
+  },
+  "selected_model": "ann",
+  "repository_group_split": true
+}

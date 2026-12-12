@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  BugSense AI tokens.
+  - ink / surface / line / text: navy + slate neutrals
+  - indigo: structure (selection, focus, nav state)
+  - signal: electric blue, reserved for model output
+  - chart-a / chart-b: validated colorblind-safe pair (ANN vs TextCNN, train vs validation)
+*/
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --line: #dfe5ef;
+  --line-strong: #c8d1e0;
+  --text: #0e1a33;
+  --text-2: #4a5878;
+  --text-3: #6f7c99;
+  --indigo: #4f4fc9;
+  --indigo-soft: #ebebfb;
+  --signal: #2563eb;
+  --signal-soft: #e6eeff;
+  --chart-a: #257de0;
+  --chart-b: #f47230;
+  --cm-ink: #1d4fc4;
+  --good: #11804a;
+  --warn: #a35f00;
+  --bad: #c62f3a;
+  --ring: #4f4fc9;
+}
+.dark {
+  --bg: #0a1222;
+  --surface: #0f192d;
+  --surface-2: #14203a;
+  --line: #1d2a45;
+  --line-strong: #2a3a5c;
+  --text: #e7ecf6;
+  --text-2: #a7b3cc;
+  --text-3: #7d8aa6;
+  --indigo: #8b8cf0;
+  --indigo-soft: #1b1f48;
+  --signal: #4d86ff;
+  --signal-soft: #132552;
+  --chart-a: #338ced;
+  --chart-b: #e76624;
+  --cm-ink: #2f6fe0;
+  --good: #3ec27f;
+  --warn: #e0a43a;
+  --bad: #f06a73;
+  --ring: #8b8cf0;
+}
+
+@theme inline {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-indigo: var(--indigo);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-chart-a: var(--chart-a);
+  --color-chart-b: var(--chart-b);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-ring: var(--ring);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    font-feature-settings: "ss01", "tnum" 0;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--indigo-soft); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* Faint engineering grid used only behind the landing hero */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 30%, transparent 75%);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in oklab, var(--surface-2) 55%, var(--line)) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Recharts: keep axes recessive */
+.recharts-cartesian-axis-tick-value { fill: var(--text-3); font-size: 12px; }
+.recharts-cartesian-grid line { stroke: var(--line); }
+.recharts-tooltip-cursor { fill: color-mix(in oklab, var(--surface-2) 70%, transparent); }
