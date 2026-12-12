@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     cors_origin_regex: str | None = None  # e.g. r"https://.*\.vercel\.app"
 
     default_model: str = "ann"
+    predict_rate_limit_per_minute: int = 30  # per client IP; 0 disables
     max_title_chars: int = 300
     max_body_chars: int = 20000
 

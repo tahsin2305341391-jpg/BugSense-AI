@@ -22,3 +22,22 @@ describe("api client", () => {
     expect(f.mock.calls[0][0]).toBe("/api/predictions?q=login&model=ann&page=1");
   });
 });
+
+describe("anonymous client id", () => {
+  it("sends a stable X-Client-Id header on every request", async () => {
+    const f = mockFetch({ "GET /api/analytics": () => ({ body: {} }) });
+    await api.analytics();
+    await api.analytics();
+    const h1 = (f.mock.calls[0][1] as RequestInit).headers as Record<string, string>;
+    const h2 = (f.mock.calls[1][1] as RequestInit).headers as Record<string, string>;
+    expect(h1["X-Client-Id"]).toMatch(/^[0-9a-f]{32}$/);
+    expect(h2["X-Client-Id"]).toBe(h1["X-Client-Id"]);
+  });
+  it("exports CSV with the client header and server filename", async () => {
+    const fn = vi.fn(async () => new Response("id,title\n1,x\n", { status: 200, headers: { "Content-Disposition": 'attachment; filename="bugsense-predictions-1.csv"' } }));
+    vi.stubGlobal("fetch", fn);
+    const out = await api.exportCsv({ model: "ann" });
+    expect(out).toEqual({ text: "id,title\n1,x\n", filename: "bugsense-predictions-1.csv" });
+    expect((fn.mock.calls[0] as unknown[])[0]).toBe("/api/export/csv?model=ann");
+  });
+});

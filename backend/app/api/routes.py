@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 
+from ..core.security import client_ip, owner_of
 from ..db.models import Prediction
 from ..ml.engine import ModelArtifactError
 from ..schemas import PredictionOut, PredictionPage, PredictRequest
@@ -108,11 +109,13 @@ def result_file(filename: str, request: Request):
 
 @router.post("/predict", response_model=PredictionOut, status_code=201)
 def predict(payload: PredictRequest, request: Request, db: Session = Depends(get_db)):
+    owner = owner_of(request)
+    request.app.state.rate_limiter.check(client_ip(request))
     try:
         result = engine_of(request).predict(payload.title, payload.body, payload.model)
     except ModelArtifactError as exc:
         raise HTTPException(503, detail=str(exc)) from exc
-    row = svc.save(db, payload.title, payload.body, result)
+    row = svc.save(db, payload.title, payload.body, result, owner=owner)
     out = svc.to_out(row)
     out["tokens"] = result["tokens"]
     return out
@@ -120,6 +123,7 @@ def predict(payload: PredictRequest, request: Request, db: Session = Depends(get
 
 @router.get("/predictions", response_model=PredictionPage)
 def list_predictions(
+    request: Request,
     db: Session = Depends(get_db),
     q: str | None = Query(None, max_length=200),
     category: Category | None = None,
@@ -131,21 +135,22 @@ def list_predictions(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
 ):
-    return svc.query(db, q=q, category=category, priority=priority, severity=severity, model=model,
+    return svc.query(db, owner=owner_of(request), q=q, category=category, priority=priority, severity=severity, model=model,
                      sort=sort, order=order, page=page, page_size=page_size)
 
 
 @router.get("/predictions/{prediction_id}", response_model=PredictionOut)
-def get_prediction(prediction_id: int, db: Session = Depends(get_db)):
-    row = db.get(Prediction, prediction_id)
+def get_prediction(prediction_id: int, request: Request, db: Session = Depends(get_db)):
+    row = svc.get_owned(db, prediction_id, owner_of(request))
     if row is None:
         raise HTTPException(404, detail=f"Prediction {prediction_id} not found")
     return svc.to_out(row)
 
 
 @router.delete("/predictions/{prediction_id}")
-def delete_prediction(prediction_id: int, db: Session = Depends(get_db)):
-    row = db.get(Prediction, prediction_id)
+def delete_prediction(prediction_id: int, request: Request, db: Session = Depends(get_db)):
+    # Only the browser that created a prediction can delete it; others get 404 (no existence leak).
+    row = svc.get_owned(db, prediction_id, owner_of(request))
     if row is None:
         raise HTTPException(404, detail=f"Prediction {prediction_id} not found")
     db.delete(row)
@@ -154,12 +159,13 @@ def delete_prediction(prediction_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/analytics")
-def analytics(db: Session = Depends(get_db)):
-    return svc.analytics(db)
+def analytics(request: Request, db: Session = Depends(get_db)):
+    return svc.analytics(db, owner_of(request))
 
 
 @router.get("/export/csv")
 def export_csv(
+    request: Request,
     db: Session = Depends(get_db),
     q: str | None = Query(None, max_length=200),
     category: Category | None = None,
@@ -167,7 +173,7 @@ def export_csv(
     severity: Severity | None = None,
     model: ModelQ | None = None,
 ):
-    data = svc.export_csv(db, q=q, category=category, priority=priority, severity=severity, model=model)
+    data = svc.export_csv(db, owner=owner_of(request), q=q, category=category, priority=priority, severity=severity, model=model)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     return Response(
         content=data, media_type="text/csv; charset=utf-8",
