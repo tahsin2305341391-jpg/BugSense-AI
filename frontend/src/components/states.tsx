@@ -19,13 +19,13 @@ export function EmptyState({ icon, title, description, action, className }: {
 
 export function ErrorState({ error, onRetry, className }: { error: ApiError | Error; onRetry?: () => void; className?: string }) {
   return (
-    <div role="alert" className={cn("flex items-start gap-3 rounded-lg border border-bad/30 bg-bad/5 p-4", className)}>
-      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-bad" />
+    <div role="alert" className={cn("flex flex-wrap items-start gap-3 rounded-lg border border-bad/30 sm:flex-nowrap bg-bad/5 p-4", className)}>
+      <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-bad" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-text">Couldn't load this data</p>
         <p className="mt-0.5 break-words text-[13px] text-text-2">{error.message}</p>
       </div>
-      {onRetry && <Button size="sm" variant="outline" onClick={onRetry}><RotateCw /> Retry</Button>}
+      {onRetry && <Button size="sm" variant="outline" className="w-full sm:w-auto sm:shrink-0" onClick={onRetry}><RotateCw /> Retry</Button>}
     </div>
   );
 }
