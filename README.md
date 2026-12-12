@@ -222,9 +222,6 @@ To reclaim space later: `rm -rf frontend/node_modules backend/.venv && npm cache
 docker compose up --build        # API on :8000, frontend on :5173
 ```
 
-## Cloud development alternative
-
-If disk space runs out, use **GitHub Codespaces** (free monthly hours for students via GitHub Education): open the repository → **Code → Codespaces → Create codespace**, then run the same backend and frontend commands in the cloud terminal. Ports 8000 and 5173 are forwarded automatically. Nothing is installed on your Mac.
 
 ## Supplying model artifacts
 
