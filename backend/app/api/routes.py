@@ -66,6 +66,18 @@ def health(request: Request):
     }
 
 
+@router.get("/debug/ip-headers", include_in_schema=False)
+def debug_ip_headers(request: Request):
+    """Temporary: shows which proxy headers reach the app (only when BUGSENSE_DEBUG_IP_HEADERS=1)."""
+    if not request.app.state.settings.debug_ip_headers:
+        raise HTTPException(404, detail="Not Found")
+    keys = ("forwarded", "client", "real-ip", "cf-", "true-", "x-envoy", "via")
+    return {
+        "peer": request.client.host if request.client else None,
+        "headers": {k: v for k, v in request.headers.items() if any(t in k.lower() for t in keys)},
+    }
+
+
 @router.get("/models")
 def models(request: Request):
     eng = engine_of(request)
@@ -121,7 +133,8 @@ def result_file(filename: str, request: Request):
 @router.post("/predict", response_model=PredictionOut, status_code=201, dependencies=OWNED)
 def predict(payload: PredictRequest, request: Request, db: Session = Depends(get_db)):
     owner = owner_of(request)
-    request.app.state.rate_limiter.check(client_ip(request, request.app.state.settings.trusted_proxy_hops))
+    st = request.app.state.settings
+    request.app.state.rate_limiter.check(client_ip(request, st.trusted_proxy_hops, st.client_ip_header))
     request.app.state.global_rate_limiter.check("global")
     try:
         result = engine_of(request).predict(payload.title, payload.body, payload.model)
