@@ -1,0 +1,27 @@
+{
+  "project": "BugSense AI",
+  "dataset": "victor-betus/github-issues-dataset",
+  "max_len": 160,
+  "vocab_size": 30000,
+  "embedding_dim": 128,
+  "priority_classes": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "severity_classes": [
+    "minor",
+    "major",
+    "critical"
+  ],
+  "category_classes": [
+    "bug",
+    "feature",
+    "question",
+    "documentation",
+    "other"
+  ],
+  "selected_model": "ann",
+  "device_used": "cpu",
+  "note": "issue_category is weakly derived from GitHub labels; priority/severity labels may include inferred values."
+}

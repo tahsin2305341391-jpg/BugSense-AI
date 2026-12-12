@@ -1,0 +1,35 @@
+# Render Blueprint for the BugSense AI backend.
+# Dashboard → New → Blueprint → select this repository.
+services:
+  - type: web
+    name: bugsense-api
+    runtime: python
+    plan: free            # 512 MB RAM is enough for CPU inference of both models
+    region: singapore     # closest Render region to Bangladesh; change if you like
+    branch: main
+    buildCommand: pip install --upgrade pip && pip install -r backend/requirements.txt && python scripts/verify_artifacts.py models
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: BUGSENSE_ENVIRONMENT
+        value: production
+      - key: BUGSENSE_LOG_LEVEL
+        value: INFO
+      # Set to your Vercel production URL (comma-separate several).
+      - key: BUGSENSE_CORS_ORIGINS
+        sync: false
+      # Allows Vercel preview deployments as well:
+      - key: BUGSENSE_CORS_ORIGIN_REGEX
+        value: https://.*\.vercel\.app
+      # Free plan: the filesystem is ephemeral, so history resets on each deploy/restart.
+      # For persistent history use a paid plan with the disk below and
+      #   BUGSENSE_DATABASE_URL=sqlite:////var/data/bugsense.db
+      - key: BUGSENSE_DATABASE_URL
+        value: sqlite:////tmp/bugsense.db
+    # disk:
+    #   name: bugsense-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
