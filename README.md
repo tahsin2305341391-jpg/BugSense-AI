@@ -46,6 +46,7 @@ Frontend on **Vercel Hobby**, backend on **Render Free** (Singapore, Python 3.12
 - [Environment variables](#environment-variables)
 - [How inference matches training](#how-inference-matches-training)
 - [Team and Git workflow](#team-and-git-workflow)
+- [AI assistance and authorship](#ai-assistance-and-authorship)
 
 ---
 
@@ -344,12 +345,23 @@ Reconstructed from the notebook, not re-designed:
 
 ## Team and Git workflow
 
-| Member | Responsibilities |
-|---|---|
-| **Tahsin** | Model inference engine, backend API, database, backend integration, backend tests, backend deployment |
-| **Tasmim Jewel Joya** | Frontend, UI/UX, dashboard, model comparison visualisation, frontend integration, frontend tests, frontend deployment |
+| Member | GitHub | Area of responsibility |
+|---|---|---|
+| **Tahsin** | [tahsin2305341391-jpg](https://github.com/tahsin2305341391-jpg) | Backend, model integration, CI and deployment |
+| **Tasmim Jewel Joya** | [joya2305341509-lab](https://github.com/joya2305341509-lab) | Frontend, responsive design, accessibility, UI tests and documentation |
 
-Step-by-step, per-member commit commands for `tahsin-development` and `joya-development` are in **[docs/TEAM_GIT_GUIDE.md](docs/TEAM_GIT_GUIDE.md)**. Each member commits their own files from their own account; changes reach `main` through reviewed pull requests; history is never rewritten.
+Remaining work, branches and commit plans for each member are in **[docs/CONTRIBUTION_PLAN.md](docs/CONTRIBUTION_PLAN.md)**. Each member commits their own changes from their own account, changes reach `main` only through reviewed pull requests, and history is never rewritten.
+
+## AI assistance and authorship
+
+This project used a generative AI assistant, **Claude (Anthropic)**, and the Git history should be read with that in mind:
+
+- The application code in the root commit of `main` (`ff0c1fe`: backend, frontend, tests, Docker and deployment configuration) was **generated with Claude** from the team's trained models and notebook, and was committed from Tahsin's account. The older `tahsin-development` and `joya-development` branches contain an earlier copy of the same generated code, also committed from Tahsin's account.
+- Commits authored as **Claude** (`06e9fd1`, `7a37a71`, `48bf9ef`, `5ae4355`, `06f9d1b`) were written by Claude and merged by Tahsin after review in pull requests #1–#3.
+- Claude also helped prepare the deployment on Render and Vercel and the final project report, which contains its own AI Use Disclosure.
+- No reported result was produced by AI. Every dataset statistic, metric and confusion matrix comes from the saved outputs of the executed notebook and the files in `results/` and `reports/`.
+
+Contributions made after 12 December 2026 under each member's own account are described in their pull requests, including any AI tools they used.
 
 ---
 
