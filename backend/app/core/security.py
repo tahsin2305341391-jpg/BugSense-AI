@@ -29,7 +29,7 @@ def owner_of(request: Request) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def client_ip(request: Request, trusted_proxy_hops: int = 0) -> str:
+def client_ip(request: Request, trusted_proxy_hops: int = 0, client_ip_header: str | None = None) -> str:
     """Best-effort real client IP that cannot be spoofed by the client.
 
     Clients can put anything in X-Forwarded-For; each trusted reverse proxy *appends*
@@ -38,6 +38,10 @@ def client_ip(request: Request, trusted_proxy_hops: int = 0) -> str:
     (local development, no proxy) the header is ignored entirely.
     """
     peer = request.client.host if request.client else "unknown"
+    if client_ip_header:
+        value = request.headers.get(client_ip_header.lower(), "").split(",")[0].strip()
+        if value:
+            return value
     if trusted_proxy_hops <= 0:
         return peer
     hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
