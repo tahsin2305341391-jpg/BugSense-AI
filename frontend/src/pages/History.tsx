@@ -27,8 +27,8 @@ function useDebounced<T>(value: T, ms = 300) {
 }
 
 function Detail({ id, onDelete }: { id: number; onDelete: () => void }) {
-  const { data, error, loading } = useApi(`pred-${id}`, () => api.prediction(id));
-  if (error) return <ErrorState error={error} />;
+  const { data, error, loading, reload } = useApi(`pred-${id}`, () => api.prediction(id));
+  if (error) return <ErrorState error={error} onRetry={reload} />;
   if (loading || !data) return <div className="space-y-3"><Skeleton className="h-6 w-3/4" /><Skeleton className="h-24" /><Skeleton className="h-40" /></div>;
   return (
     <div className="space-y-5">

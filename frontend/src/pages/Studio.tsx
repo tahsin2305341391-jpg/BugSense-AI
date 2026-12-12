@@ -95,13 +95,19 @@ export default function Studio() {
   const [error, setError] = useState<ApiError | null>(null);
   const [copied, setCopied] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const errors = validate(title, body);
   const showErrors = touched;
 
   async function submit(e?: FormEvent) {
     e?.preventDefault();
     setTouched(true);
-    if (Object.keys(errors).length) { titleRef.current?.focus(); return; }
+    if (Object.keys(errors).length) {
+      if (errors.title) titleRef.current?.focus();
+      else bodyRef.current?.focus();
+      return;
+    }
+    if (busy) return;
     setBusy(true); setError(null);
     try {
       const p = await api.predict({ title, body, model });
@@ -155,13 +161,13 @@ export default function Studio() {
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between"><Label htmlFor="title">Issue title</Label><span className={cn("tabular text-xs", title.length > TITLE_MAX ? "text-bad" : "text-text-3")}>{title.length}/{TITLE_MAX}</span></div>
                 <Input id="title" ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => title && setTouched(true)}
-                  placeholder="e.g. Crash when saving a file with unicode name" aria-invalid={showErrors && !!errors.title} aria-describedby={errors.title ? "title-err" : undefined} />
+                  placeholder="e.g. Crash when saving a file with unicode name" aria-invalid={showErrors && !!errors.title} aria-required="true" aria-describedby={showErrors && errors.title ? "title-err" : undefined} />
                 {showErrors && errors.title && <p id="title-err" className="text-xs text-bad">{errors.title}</p>}
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between"><Label htmlFor="body">Description <span className="font-normal text-text-3">(optional)</span></Label><span className={cn("tabular text-xs", body.length > BODY_MAX ? "text-bad" : "text-text-3")}>{body.length.toLocaleString()}/{BODY_MAX.toLocaleString()}</span></div>
-                <Textarea id="body" value={body} onChange={(e) => setBody(e.target.value)} rows={8}
+                <Textarea id="body" ref={bodyRef} value={body} onChange={(e) => setBody(e.target.value)} rows={8}
                   placeholder="Steps to reproduce, expected and actual behaviour, logs…" aria-invalid={showErrors && !!errors.body} aria-describedby="body-help" />
                 <p id="body-help" className={cn("text-xs", showErrors && errors.body ? "text-bad" : "text-text-3")}>
                   {showErrors && errors.body ? errors.body : "Only the first 160 tokens of title + description reach the model, matching training."}
