@@ -21,9 +21,14 @@ services:
       - key: BUGSENSE_LOG_LEVEL
         value: INFO
       # Keep PyTorch to one thread: lower memory and no CPU oversubscription on the free instance.
-      # Render's proxy appends the real client IP to X-Forwarded-For; trust exactly one hop.
+      # Render routes traffic through Cloudflare. Verified live: Cloudflare overwrites
+      # CF-Connecting-IP (a client-supplied one is rejected with 403), so it is the
+      # trustworthy client address for rate limiting. X-Forwarded-For arrives as
+      # "client, cloudflare-edge, render-lb", so the fallback counts 3 hops from the right.
+      - key: BUGSENSE_CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: BUGSENSE_TRUSTED_PROXY_HOPS
-        value: "1"
+        value: "3"
       - key: OMP_NUM_THREADS
         value: "1"
       - key: MKL_NUM_THREADS
@@ -31,9 +36,6 @@ services:
       # Set to your Vercel production URL (comma-separate several).
       - key: BUGSENSE_CORS_ORIGINS
         sync: false
-      # Allows Vercel preview deployments as well:
-      - key: BUGSENSE_CORS_ORIGIN_REGEX
-        value: https://.*\.vercel\.app
       # Free plan: the filesystem is ephemeral, so history resets on each deploy/restart.
       # For persistent history use a paid plan with the disk below and
       #   BUGSENSE_DATABASE_URL=sqlite:////var/data/bugsense.db
