@@ -1,0 +1,96 @@
+{
+ "source": "Values copied from saved outputs of notebooks/BugSense_AI_Complete_Colab_executed.ipynb (cells 5, 7, 10, 16, 27) and reports/experiment_summary.json. No values are estimated.",
+ "dataset": {
+  "name": "victor-betus/github-issues-dataset",
+  "url": "https://huggingface.co/datasets/victor-betus/github-issues-dataset",
+  "file_size_mb": 130.98,
+  "format": "Parquet",
+  "columns": [
+   "id",
+   "repo",
+   "title",
+   "body",
+   "labels",
+   "priority",
+   "severity"
+  ],
+  "unique_repositories": 68
+ },
+ "rows": {
+  "raw": 114073,
+  "clean": 114073,
+  "removed_by_cleaning": 0
+ },
+ "splits": {
+  "train": 73932,
+  "validation": 17125,
+  "test": 23016,
+  "method": "GroupShuffleSplit by repository (seed 42)",
+  "repo_overlap": {
+   "train_validation": 0,
+   "train_test": 0,
+   "validation_test": 0
+  }
+ },
+ "label_distribution_full": {
+  "priority": {
+   "low": 101937,
+   "medium": 10132,
+   "high": 2004
+  },
+  "severity": {
+   "minor": 29769,
+   "major": 17813,
+   "critical": 66491
+  },
+  "issue_category": {
+   "bug": 35402,
+   "feature": 24083,
+   "question": 5875,
+   "documentation": 3349,
+   "other": 45364
+  }
+ },
+ "label_distribution_test": {
+  "priority": {
+   "low": 20656,
+   "medium": 1952,
+   "high": 408
+  },
+  "severity": {
+   "minor": 6668,
+   "major": 3805,
+   "critical": 12543
+  },
+  "issue_category": {
+   "bug": 11891,
+   "feature": 3067,
+   "question": 2436,
+   "documentation": 504,
+   "other": 5118
+  }
+ },
+ "preprocessing": {
+  "max_len": 160,
+  "vocab_size": 30000,
+  "embedding_dim": 128,
+  "tokenizer_regex": "[a-zA-Z_][a-zA-Z0-9_./:+-]*|[0-9]+|[^\\s]",
+  "vocab_built_from": "training split only",
+  "lowercase": true
+ },
+ "training": {
+  "epochs_max": 5,
+  "batch_size": 128,
+  "optimizer": "AdamW",
+  "learning_rate": 0.002,
+  "weight_decay": 0.0001,
+  "early_stopping_patience": 2,
+  "loss": "Class-weighted cross-entropy (sum of 3 tasks)",
+  "selection_metric": "validation mean macro-F1",
+  "device": "cpu"
+ },
+ "model_parameters": {
+  "ann": 3890891,
+  "textcnn": 4137035
+ }
+}
