@@ -134,3 +134,17 @@ def test_legacy_database_gets_owner_column(engine, tmp_path):
     con.commit(); con.close()
     with TestClient(create_app(Settings(database_url=f"sqlite:///{db}"), engine=engine), headers=A) as c:
         assert c.post("/api/predict", json={"title": "After migration", "model": "ann"}).status_code == 201
+
+
+def test_configured_client_ip_header_is_used(engine, tmp_path):
+    settings = Settings(database_url=f"sqlite:///{tmp_path / 'ch.db'}", predict_rate_limit_per_minute=2,
+                        trusted_proxy_hops=1, client_ip_header="CF-Connecting-IP")
+    with TestClient(create_app(settings, engine=engine), headers=A) as c:
+        body = {"title": "Edge header", "model": "ann"}
+        codes = [c.post("/api/predict", json=body, headers={"CF-Connecting-IP": "203.0.113.9",
+                                                             "X-Forwarded-For": f"10.0.0.{i}"}).status_code for i in range(3)]
+        assert codes == [201, 201, 429]
+
+
+def test_debug_endpoint_hidden_by_default(client):
+    assert client.get("/api/debug/ip-headers").status_code == 404
