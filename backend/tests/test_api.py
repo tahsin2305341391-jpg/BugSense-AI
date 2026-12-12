@@ -132,7 +132,7 @@ def test_cors_header(client):
 def test_missing_models_return_503_not_mock(tmp_path):
     eng = InferenceEngine(tmp_path / "nothing").load()
     settings = Settings(database_url=f"sqlite:///{tmp_path / 'x.db'}")
-    with TestClient(create_app(settings, engine=eng)) as c:
+    with TestClient(create_app(settings, engine=eng), headers={"X-Client-Id": "test-client-0000000002"}) as c:
         assert c.get("/api/health").json()["status"] == "unavailable"
         r = c.post("/api/predict", json={"title": "Some bug title", "model": "ann"})
         assert r.status_code == 503

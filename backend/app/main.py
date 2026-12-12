@@ -25,7 +25,7 @@ from .services.artifacts import ArtifactStore
 VERSION = "1.0.0"
 log = logging.getLogger("bugsense")
 
-ERROR_CODES = {400: "bad_request", 404: "not_found", 405: "method_not_allowed", 422: "validation_error", 429: "rate_limited",
+ERROR_CODES = {400: "bad_request", 401: "missing_client_id", 404: "not_found", 405: "method_not_allowed", 422: "validation_error", 429: "rate_limited",
                500: "internal_error", 503: "model_unavailable"}
 
 
@@ -55,6 +55,7 @@ def create_app(settings: Settings | None = None, engine: InferenceEngine | None 
     app.state.settings = settings
     app.state.session_factory = make_session_factory(db_engine)
     app.state.rate_limiter = RateLimiter(settings.predict_rate_limit_per_minute)
+    app.state.global_rate_limiter = RateLimiter(settings.predict_global_rate_limit_per_minute)
     app.state.artifacts = ArtifactStore(settings.results_dir, settings.reports_dir, settings.model_dir)
 
     app.add_middleware(GZipMiddleware, minimum_size=1024)

@@ -64,9 +64,11 @@ def _aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def owned(stmt, owner: str | None):
-    """Restrict a query to one owner's rows (NULL owner = rows created without a client id)."""
-    return stmt.where(Prediction.owner.is_(None) if owner is None else Prediction.owner == owner)
+def owned(stmt, owner: str):
+    """Restrict a query to one owner's rows. Rows without an owner are never returned."""
+    if not owner:
+        raise ValueError("owner is required")
+    return stmt.where(Prediction.owner == owner)
 
 
 def get_owned(db: Session, prediction_id: int, owner: str | None) -> Prediction | None:
@@ -117,7 +119,9 @@ def export_csv(db: Session, **filters) -> str:
 
 def analytics(db: Session, owner: str | None = None) -> dict:
     """Live statistics computed from the caller's own predictions only."""
-    scope = Prediction.owner.is_(None) if owner is None else Prediction.owner == owner
+    if not owner:
+        raise ValueError("owner is required")
+    scope = Prediction.owner == owner
     total = db.scalar(select(func.count(Prediction.id)).where(scope)) or 0
 
     def dist(col, classes):
