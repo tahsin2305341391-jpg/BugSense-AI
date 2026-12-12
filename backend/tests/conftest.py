@@ -33,5 +33,5 @@ def engine():
 @pytest.fixture()
 def client(engine, tmp_path):
     settings = Settings(database_url=f"sqlite:///{tmp_path / 'test.db'}", cors_origins="http://localhost:5173")
-    with TestClient(create_app(settings, engine=engine)) as c:
+    with TestClient(create_app(settings, engine=engine), headers={"X-Client-Id": "test-client-0000000001"}) as c:
         yield c

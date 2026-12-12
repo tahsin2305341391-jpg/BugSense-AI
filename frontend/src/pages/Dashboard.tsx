@@ -56,7 +56,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Overview" description="Historical results from training sit next to live statistics from predictions made in this app. Each number is marked with where it comes from."
+      <PageHeader title="Overview" description="Historical results from training sit next to live statistics from the predictions you have made in this browser. Each number is marked with where it comes from."
         actions={<>
           <Button variant="outline" onClick={analytics.reload}><RotateCw /> Refresh</Button>
           <Button variant="accent" asChild><Link to="/app/predict"><Sparkles /> New prediction</Link></Button>
@@ -75,7 +75,7 @@ export default function Dashboard() {
       </section>
 
       <section aria-labelledby="live-heading" className="mt-8">
-        <div className="mb-3 flex items-center gap-3"><h2 id="live-heading" className="text-sm font-semibold text-text-2">From this application</h2><SourceTag kind="live" /></div>
+        <div className="mb-3 flex items-center gap-3"><h2 id="live-heading" className="text-sm font-semibold text-text-2">From this browser</h2><SourceTag kind="live" /></div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Stat label="Predictions made" value={a ? num(a.total_predictions) : <Skeleton className="h-7 w-12" />}
             hint={a ? `ANN ${a.by_model.ann} · TextCNN ${a.by_model.textcnn}` : undefined} />
@@ -124,7 +124,7 @@ export default function Dashboard() {
 
       <Card className="mt-4">
         <CardHeader>
-          <div><CardTitle>Recent predictions</CardTitle><CardDescription>The latest issues classified in this app.</CardDescription></div>
+          <div><CardTitle>Recent predictions</CardTitle><CardDescription>The latest issues you classified in this browser.</CardDescription></div>
           <Button variant="ghost" size="sm" asChild><Link to="/app/history">View all</Link></Button>
         </CardHeader>
         <CardContent className="px-0 pb-2">
