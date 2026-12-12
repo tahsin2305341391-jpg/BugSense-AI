@@ -92,6 +92,14 @@ export function AppShell() {
   }, [health.loading]);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem("bugsense-sidebar") === "1"; } catch { return false; } });
   const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
   const location = useLocation();
   useEffect(() => { try { localStorage.setItem("bugsense-sidebar", collapsed ? "1" : "0"); } catch { /* ignore */ } }, [collapsed]);
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
@@ -120,7 +128,7 @@ export function AppShell() {
         {mobileOpen && (
           <>
             <motion.div className="fixed inset-0 z-40 bg-[#050a14]/60 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
-            <motion.aside role="dialog" aria-label="Navigation" className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-surface lg:hidden"
+            <motion.aside role="dialog" aria-label="Navigation" className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-full flex-col border-r border-line bg-surface lg:hidden"
               initial={{ x: -288 }} animate={{ x: 0 }} exit={{ x: -288 }} transition={{ type: "tween", duration: 0.2 }}>
               <div className="flex h-14 items-center justify-between border-b border-line px-4">
                 <Logo />
@@ -135,7 +143,7 @@ export function AppShell() {
 
       <div className={cn("transition-[padding] duration-200", collapsed ? "lg:pl-[68px]" : "lg:pl-60")}>
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6">
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu /></Button>
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu /></Button>
           <Link to="/" className="lg:hidden"><Logo /></Link>
           <div className="ml-auto flex items-center gap-1">
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
