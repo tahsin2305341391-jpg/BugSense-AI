@@ -2,12 +2,14 @@
 # Dashboard → New → Blueprint → select this repository.
 services:
   - type: web
-    name: bugsense-api
+    name: bugsense-ai-api
     runtime: python
     plan: free            # 512 MB RAM is enough for CPU inference of both models
     region: singapore     # closest Render region to Bangladesh; change if you like
     branch: main
-    buildCommand: pip install --upgrade pip && pip install -r backend/requirements.txt && python scripts/fetch_artifacts.py https://github.com/tahsin2305341391-jpg/BugSense-AI/releases/download/v1.0.0/BugSense_AI_Model_Artifacts.zip
+    # torch is installed first from the CPU-only index so pip can never fall back to the
+    # multi-GB CUDA build from PyPI; requirements.txt then sees it as already satisfied.
+    buildCommand: pip install --upgrade pip && pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3" && pip install -r backend/requirements.txt && python scripts/fetch_artifacts.py https://github.com/tahsin2305341391-jpg/BugSense-AI/releases/download/v1.0.0/BugSense_AI_Model_Artifacts.zip
     startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
     autoDeploy: true
@@ -18,6 +20,11 @@ services:
         value: production
       - key: BUGSENSE_LOG_LEVEL
         value: INFO
+      # Keep PyTorch to one thread: lower memory and no CPU oversubscription on the free instance.
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
       # Set to your Vercel production URL (comma-separate several).
       - key: BUGSENSE_CORS_ORIGINS
         sync: false
