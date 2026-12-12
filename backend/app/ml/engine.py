@@ -7,6 +7,7 @@ fallback prediction path anywhere in this codebase.
 from __future__ import annotations
 
 import json
+import os
 import logging
 import threading
 import time
@@ -52,7 +53,7 @@ class InferenceEngine:
 
     # ------------------------------------------------------------------ loading
     def load(self) -> "InferenceEngine":
-        torch.set_num_threads(max(1, min(2, torch.get_num_threads())))
+        torch.set_num_threads(max(1, min(int(os.environ.get("OMP_NUM_THREADS", "2")), torch.get_num_threads())))
         try:
             self._load_config_and_vocab()
         except ModelArtifactError as exc:
