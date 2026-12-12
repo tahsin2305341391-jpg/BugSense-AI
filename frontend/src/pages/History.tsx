@@ -15,7 +15,7 @@ import { useApi } from "@/hooks/useApi";
 import { api, ApiError, type HistoryQuery } from "@/lib/api";
 import type { Task } from "@/lib/types";
 import { CLASSES, MODEL_LABEL, TASK_LABEL } from "@/lib/types";
-import { cap, cn, formatDate, pct } from "@/lib/utils";
+import { cap, cn, downloadBlob, formatDate, pct } from "@/lib/utils";
 
 const ALL = "all";
 const opt = (vals: string[], label: string) => [{ value: ALL, label }, ...vals.map((v) => ({ value: v, label: cap(v) }))];
@@ -100,6 +100,17 @@ export default function HistoryPage() {
   }
 
   const exportQuery = Object.fromEntries(Object.entries({ q: q || undefined, ...filters }).filter(([, v]) => v && v !== ALL));
+  const [exporting, setExporting] = useState(false);
+  async function exportCsv() {
+    setExporting(true);
+    try {
+      const { text, filename } = await api.exportCsv(exportQuery);
+      downloadBlob(text, filename, "text/csv;charset=utf-8");
+      toast.success("CSV exported", { description: filename });
+    } catch (e) {
+      toast.error("Couldn't export", { description: e instanceof ApiError ? e.message : String(e) });
+    } finally { setExporting(false); }
+  }
 
   const SortHead = ({ k, children, className }: { k: typeof sort.key; children: string; className?: string }) => (
     <th scope="col" className={cn("px-3 py-2.5 font-medium", className)} aria-sort={sort.key === k ? (sort.order === "asc" ? "ascending" : "descending") : "none"}>
@@ -111,8 +122,8 @@ export default function HistoryPage() {
 
   return (
     <>
-      <PageHeader title="Prediction history" description="Every prediction made in this app, stored in SQLite. Search, filter, open the details or export to CSV."
-        actions={<Button variant="outline" asChild><a href={api.csvUrl(exportQuery)} download><Download /> Export CSV</a></Button>} />
+      <PageHeader title="Prediction history" description="Predictions made from this browser, stored in SQLite. Other visitors can't see or delete them. Search, filter, open the details or export to CSV."
+        actions={<Button variant="outline" onClick={exportCsv} disabled={exporting}><Download /> {exporting ? "Exporting…" : "Export CSV"}</Button>} />
 
       <Card>
         <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-center">

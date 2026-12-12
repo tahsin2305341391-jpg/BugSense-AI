@@ -21,9 +21,9 @@ SORTABLE = {
 }
 
 
-def save(db: Session, title: str, body: str, result: dict) -> Prediction:
+def save(db: Session, title: str, body: str, result: dict, owner: str | None = None) -> Prediction:
     row = Prediction(
-        title=title, body=body, model_name=result["model"],
+        owner=owner, title=title, body=body, model_name=result["model"],
         priority=result["priority"]["prediction"], priority_confidence=result["priority"]["confidence"],
         severity=result["severity"]["prediction"], severity_confidence=result["severity"]["confidence"],
         category=result["issue_category"]["prediction"], category_confidence=result["issue_category"]["confidence"],
@@ -64,8 +64,18 @@ def _aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def _filtered(q: str | None, category: str | None, priority: str | None, severity: str | None, model: str | None):
-    stmt = select(Prediction)
+def owned(stmt, owner: str | None):
+    """Restrict a query to one owner's rows (NULL owner = rows created without a client id)."""
+    return stmt.where(Prediction.owner.is_(None) if owner is None else Prediction.owner == owner)
+
+
+def get_owned(db: Session, prediction_id: int, owner: str | None) -> Prediction | None:
+    return db.scalars(owned(select(Prediction).where(Prediction.id == prediction_id), owner)).first()
+
+
+def _filtered(q: str | None, category: str | None, priority: str | None, severity: str | None, model: str | None,
+              owner: str | None = None):
+    stmt = owned(select(Prediction), owner)
     if q:
         like = f"%{q.strip()}%"
         stmt = stmt.where(or_(Prediction.title.ilike(like), Prediction.body.ilike(like)))
@@ -80,9 +90,9 @@ def _filtered(q: str | None, category: str | None, priority: str | None, severit
     return stmt
 
 
-def query(db: Session, *, q=None, category=None, priority=None, severity=None, model=None,
+def query(db: Session, *, owner=None, q=None, category=None, priority=None, severity=None, model=None,
           sort="created_at", order="desc", page=1, page_size=10) -> dict:
-    stmt = _filtered(q, category, priority, severity, model)
+    stmt = _filtered(q, category, priority, severity, model, owner)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     col = SORTABLE.get(sort, Prediction.created_at)
     stmt = stmt.order_by(desc(col) if order == "desc" else asc(col), desc(Prediction.id))
@@ -105,33 +115,34 @@ def export_csv(db: Session, **filters) -> str:
     return buf.getvalue()
 
 
-def analytics(db: Session) -> dict:
-    """Live statistics computed from the predictions table only."""
-    total = db.scalar(select(func.count(Prediction.id))) or 0
+def analytics(db: Session, owner: str | None = None) -> dict:
+    """Live statistics computed from the caller's own predictions only."""
+    scope = Prediction.owner.is_(None) if owner is None else Prediction.owner == owner
+    total = db.scalar(select(func.count(Prediction.id)).where(scope)) or 0
 
     def dist(col, classes):
-        counts = dict(db.execute(select(col, func.count()).group_by(col)).all())
+        counts = dict(db.execute(select(col, func.count()).where(scope).group_by(col)).all())
         return {c: int(counts.get(c, 0)) for c in classes}
 
-    by_model = dict(db.execute(select(Prediction.model_name, func.count()).group_by(Prediction.model_name)).all())
+    by_model = dict(db.execute(select(Prediction.model_name, func.count()).where(scope).group_by(Prediction.model_name)).all())
     avg = db.execute(select(
         func.avg(Prediction.inference_ms), func.avg(Prediction.priority_confidence),
         func.avg(Prediction.severity_confidence), func.avg(Prediction.category_confidence),
-    )).one()
+    ).where(scope)).one()
 
     since = datetime.now(timezone.utc) - timedelta(days=13)
     since = since.replace(hour=0, minute=0, second=0, microsecond=0)
-    recent_rows = db.execute(select(Prediction.created_at).where(Prediction.created_at >= since)).scalars().all()
+    recent_rows = db.execute(select(Prediction.created_at).where(scope, Prediction.created_at >= since)).scalars().all()
     daily = {(since + timedelta(days=i)).date().isoformat(): 0 for i in range(14)}
     for ts in recent_rows:
         k = _aware(ts).date().isoformat()
         if k in daily:
             daily[k] += 1
 
-    teams = dict(db.execute(select(Prediction.recommended_team, func.count()).group_by(Prediction.recommended_team)).all())
-    recent = db.scalars(select(Prediction).order_by(desc(Prediction.created_at), desc(Prediction.id)).limit(6)).all()
+    teams = dict(db.execute(select(Prediction.recommended_team, func.count()).where(scope).group_by(Prediction.recommended_team)).all())
+    recent = db.scalars(select(Prediction).where(scope).order_by(desc(Prediction.created_at), desc(Prediction.id)).limit(6)).all()
     return {
-        "source": "live application database",
+        "source": "live application database (this client's predictions only)",
         "total_predictions": int(total),
         "by_model": {m: int(by_model.get(m, 0)) for m in ("ann", "textcnn")},
         "priority": dist(Prediction.priority, ["low", "medium", "high"]),

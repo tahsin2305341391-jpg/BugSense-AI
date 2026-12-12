@@ -19,6 +19,9 @@ class Prediction(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
 
+    # SHA-256 of the anonymous per-browser client id (X-Client-Id). NULL = created without one.
+    owner: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True, default=None)
+
     title: Mapped[str] = mapped_column(String(300), nullable=False)
     body: Mapped[str] = mapped_column(Text, default="")
     model_name: Mapped[str] = mapped_column(String(16), index=True)
