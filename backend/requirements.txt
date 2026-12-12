@@ -1,0 +1,11 @@
+# BugSense AI backend — Python 3.11 or 3.12 recommended (PyTorch wheels available for both).
+# The extra index serves CPU-only PyTorch wheels on Linux (~200 MB instead of ~2.5 GB CUDA builds).
+# On macOS (Apple Silicon) the regular PyPI wheel is used and is CPU/MPS only.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch>=2.4,<3
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+SQLAlchemy>=2.0,<3
