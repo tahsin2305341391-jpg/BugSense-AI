@@ -10,6 +10,8 @@ import { Tip } from "../ui/tooltip";
 import { Button } from "../ui/button";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/api";
+import type { Health } from "@/lib/types";
+import type { ApiState } from "@/hooks/useApi";
 import { PROJECT } from "@/lib/project";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +29,11 @@ const NAV = [
   ]},
 ];
 
-function ApiStatus({ collapsed }: { collapsed: boolean }) {
-  const { data, error } = useApi("health", api.health);
+function ApiStatus({ collapsed, health }: {
+  collapsed: boolean;
+  health: ApiState<Health>;
+}) {
+  const { data, error } = health;
   const state = error ? "offline" : !data ? "checking" : data.status;
   const color = state === "ok" ? "bg-good" : state === "degraded" ? "bg-warn" : state === "checking" ? "bg-text-3" : "bg-bad";
   const label = state === "ok" ? `API online · ${data?.models_loaded.length} models loaded`
@@ -51,7 +56,7 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
           <ul className="space-y-0.5">
             {g.items.map(({ to, label, icon: Icon, end }) => {
               const link = (
-                <NavLink to={to} end={end} onClick={onNavigate}
+                <NavLink to={to} end={end} aria-label={label} onClick={onNavigate}
                   className={({ isActive }) => cn(
                     "relative flex h-9 items-center gap-3 rounded-md px-2.5 text-sm transition-colors",
                     collapsed && "justify-center px-0",
@@ -74,6 +79,17 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
 }
 
 export function AppShell() {
+  const health = useApi("health", api.health);
+  const [slowLoading, setSlowLoading] = useState(false);
+
+  useEffect(() => {
+    setSlowLoading(false);
+    if (!health.loading) return;
+    const timer = window.setTimeout(
+      () => setSlowLoading(true), 5000
+    );
+    return () => window.clearTimeout(timer);
+  }, [health.loading]);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem("bugsense-sidebar") === "1"; } catch { return false; } });
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -91,7 +107,7 @@ export function AppShell() {
         </div>
         <SidebarNav collapsed={collapsed} />
         <div className="space-y-1 border-t border-line p-3">
-          <ApiStatus collapsed={collapsed} />
+          <ApiStatus collapsed={collapsed} health={health} />
           <Button variant="ghost" size="sm" onClick={() => setCollapsed((c) => !c)} className={cn("w-full", collapsed ? "justify-center px-0" : "justify-start")}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}>
             {collapsed ? <PanelLeftOpen /> : <><PanelLeftClose /> Collapse</>}
@@ -111,7 +127,7 @@ export function AppShell() {
                 <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X /></Button>
               </div>
               <SidebarNav collapsed={false} onNavigate={() => setMobileOpen(false)} />
-              <div className="border-t border-line p-3"><ApiStatus collapsed={false} /></div>
+              <div className="border-t border-line p-3"><ApiStatus collapsed={false} health={health} /></div>
             </motion.aside>
           </>
         )}
@@ -132,7 +148,32 @@ export function AppShell() {
           </div>
         </header>
         <main id="main" className="mx-auto w-full max-w-[1240px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-          <AnimatePresence mode="wait">
+          {health.loading && slowLoading && (
+      <div role="status" className="mb-4 rounded-lg border border-line bg-surface p-4 text-sm text-text">
+        <p className="font-semibold">Connecting to AI server...</p>
+        <p className="mt-1 text-text-2">
+          The free hosting server may be waking up.
+          The first request can take about a minute.
+        </p>
+      </div>
+    )}
+
+    {!health.loading && (
+      health.error || health.data?.status !== "ok"
+    ) && (
+      <div role="alert" className="mb-4 rounded-lg border border-line bg-surface p-4 text-sm text-text">
+        <p className="font-semibold">AI server is not fully available</p>
+        <p className="mt-1 text-text-2">
+          Check the connection or try again.
+        </p>
+        <Button className="mt-3" variant="outline"
+          size="sm" onClick={health.reload}>
+          Retry connection
+        </Button>
+      </div>
+    )}
+
+    <AnimatePresence mode="wait">
             <motion.div key={location.pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
               <Outlet />
             </motion.div>
