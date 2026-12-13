@@ -1,4 +1,6 @@
-# Team Git guide
+# Team Git guide (superseded)
+
+> **Superseded on 12 December 2026.** This guide describes how the initial code was meant to be added and is kept only for the record. The current plan, branches and commit workflow are in [CONTRIBUTION_PLAN.md](CONTRIBUTION_PLAN.md). Do not follow the steps below.
 
 How to add this application to `tahsin2305341391-jpg/BugSense-AI` so that **each member commits the work they are responsible for, from their own account, on their own branch**. Nothing here rewrites history or force-pushes.
 
