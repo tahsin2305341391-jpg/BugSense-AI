@@ -61,6 +61,21 @@ class RateLimiter:
             return
         now = time.monotonic()
         with self._lock:
+            if key not in self._hits and len(self._hits) >= 10_000:
+                expired = [
+                    k for k, hits in self._hits.items()
+                    if not hits or now - hits[-1] > self.window
+                ]
+                for k in expired:
+                    del self._hits[k]
+
+                if len(self._hits) >= 10_000:
+                    raise HTTPException(
+                        429,
+                        detail="Server rate limit reached. Try again shortly.",
+                        headers={"Retry-After": str(int(self.window) + 1)},
+                    )
+
             q = self._hits[key]
             while q and now - q[0] > self.window:
                 q.popleft()
@@ -69,6 +84,4 @@ class RateLimiter:
                 raise HTTPException(429, detail=f"Too many predictions. Try again in {retry} s.",
                                     headers={"Retry-After": str(retry)})
             q.append(now)
-            if len(self._hits) > 10_000:  # bound memory
-                for k in [k for k, v in self._hits.items() if not v][:5_000]:
-                    del self._hits[k]
+
